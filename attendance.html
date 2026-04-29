@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – Attendance</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #F4F6FA; }
+
+    /* NAVBAR */
+    .navbar {
+      background: #0D1B3E; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-size: 20px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: #C8960C; }
+    .nav-user { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; background: #C8960C;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; color: #0D1B3E; font-size: 14px;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .user-role { font-size: 11px; color: #9CA3AF; }
+    .logout-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 12px;
+    }
+
+    /* LAYOUT */
+    .layout { display: flex; min-height: calc(100vh - 66px); }
+    .sidebar { width: 220px; background: #fff; border-right: 1px solid #E5E7EB; padding: 20px 0; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px; cursor: pointer; color: #6B7280;
+      font-size: 14px; transition: all 0.2s; text-decoration: none;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background: #EEF2FF; color: #0D1B3E;
+      border-left: 3px solid #C8960C; font-weight: 600;
+    }
+
+    /* MAIN */
+    .main { flex: 1; padding: 28px; }
+    .page-title { font-size: 22px; font-weight: 700; color: #0D1B3E; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: #6B7280; margin-bottom: 24px; }
+
+    /* OVERALL CARD */
+    .overall-card {
+      background: linear-gradient(135deg, #0D1B3E, #0D6B72);
+      border-radius: 16px; padding: 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; color: #fff;
+    }
+    .overall-left h2 { font-size: 48px; font-weight: 800; color: #C8960C; }
+    .overall-left p { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .overall-right { text-align: right; }
+    .overall-right p { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+    .req-bar-bg { background: rgba(255,255,255,0.2); border-radius: 4px; height: 10px; width: 200px; }
+    .req-bar-fill { background: #C8960C; border-radius: 4px; height: 10px; width: 78%; }
+    .warning-badge {
+      background: #FEF3C7; color: #92400E;
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; margin-top: 12px; display: inline-block;
+    }
+
+    /* SUBJECT CARDS */
+    .section-title { font-size: 16px; font-weight: 600; color: #0D1B3E; margin-bottom: 16px; }
+    .subject-grid {
+      display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 24px;
+    }
+    .subject-card {
+      background: #fff; border-radius: 14px; padding: 20px;
+      border: 1px solid #E5E7EB; border-left: 5px solid #059669;
+    }
+    .subject-card.warn { border-left-color: #C8960C; }
+    .subject-card.danger { border-left-color: #DC2626; }
+    .subject-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .subject-name { font-size: 14px; font-weight: 600; color: #0D1B3E; }
+    .subject-code { font-size: 11px; color: #6B7280; margin-top: 2px; }
+    .subject-pct { font-size: 28px; font-weight: 800; }
+    .pct-green { color: #059669; }
+    .pct-gold { color: #C8960C; }
+    .pct-red { color: #DC2626; }
+    .bar-bg { background: #F3F4F6; border-radius: 4px; height: 8px; margin-bottom: 8px; }
+    .bar-fill { height: 8px; border-radius: 4px; }
+    .subject-bottom { display: flex; justify-content: space-between; font-size: 11px; color: #6B7280; }
+
+    /* CALENDAR */
+    .calendar-card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #E5E7EB; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .cal-title { font-size: 15px; font-weight: 600; color: #0D1B3E; }
+    .cal-nav { display: flex; gap: 8px; }
+    .cal-btn {
+      background: #F4F6FA; border: 1px solid #E5E7EB;
+      border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px;
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; text-align: center; }
+    .cal-day-label { font-size: 11px; font-weight: 600; color: #6B7280; padding: 4px 0; }
+    .cal-day {
+      font-size: 12px; padding: 8px 4px; border-radius: 8px; cursor: pointer;
+    }
+    .cal-day.present { background: #D1FAE5; color: #065F46; font-weight: 600; }
+    .cal-day.absent { background: #FEE2E2; color: #991B1B; font-weight: 600; }
+    .cal-day.holiday { background: #F3F4F6; color: #9CA3AF; }
+    .cal-day.today { background: #0D1B3E; color: #fff; font-weight: 700; }
+
+    /* LEGEND */
+    .legend { display: flex; gap: 16px; margin-top: 12px; }
+    .leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #6B7280; }
+    .leg-dot { width: 12px; height: 12px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-logo">Edu<span>Track</span></div>
+  <div class="nav-user">
+    <div class="avatar">KS</div>
+    <div>
+      <div class="user-name">Kaviya Shree</div>
+      <div class="user-role">3rd Year · CSE · B.E.</div>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a class="sidebar-item" href="dashboard.html"><span>🏠</span> Dashboard</a>
+    <a class="sidebar-item active" href="attendance.html"><span>📋</span> Attendance</a>
+    <a class="sidebar-item" href="assignments.html"><span>📝</span> Assignments</a>
+    <a class="sidebar-item" href="tests.html"><span>📊</span> Tests & Marks</a>
+    <a class="sidebar-item" href="certificates.html"><span>📜</span> Certificates</a>
+    <a class="sidebar-item" href="profile.html"><span>👤</span> Profile</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="page-title">📋 My Attendance</div>
+    <div class="page-sub">Semester 6 · April 2026 · Velalar College of Engineering</div>
+
+    <!-- OVERALL -->
+    <div class="overall-card">
+      <div class="overall-left">
+        <h2>78%</h2>
+        <p>Overall Attendance · Semester 6</p>
+        <span class="warning-badge">⚠ OS below 75% — Needs Improvement!</span>
+      </div>
+      <div class="overall-right">
+        <p>Minimum Required: 75%</p>
+        <div class="req-bar-bg"><div class="req-bar-fill"></div></div>
+        <p style="margin-top:8px;font-size:12px">Present: 62 / 80 days</p>
+      </div>
+    </div>
+
+    <!-- SUBJECT WISE -->
+    <div class="section-title">Subject-wise Attendance</div>
+    <div class="subject-grid">
+
+      <div class="subject-card">
+        <div class="subject-top">
+          <div>
+            <div class="subject-name">Data Structures & Algorithms</div>
+            <div class="subject-code">CS401 · Dr. R. Priya</div>
+          </div>
+          <div class="subject-pct pct-green">85%</div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:85%;background:#059669"></div></div>
+        <div class="subject-bottom">
+          <span>Present: 34/40</span><span>Absent: 6</span>
+        </div>
+      </div>
+
+      <div class="subject-card warn">
+        <div class="subject-top">
+          <div>
+            <div class="subject-name">Database Management Systems</div>
+            <div class="subject-code">CS402 · Prof. E. Sudha</div>
+          </div>
+          <div class="subject-pct pct-gold">76%</div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:76%;background:#C8960C"></div></div>
+        <div class="subject-bottom">
+          <span>Present: 19/25</span><span>Absent: 6</span>
+        </div>
+      </div>
+
+      <div class="subject-card danger">
+        <div class="subject-top">
+          <div>
+            <div class="subject-name">Operating Systems</div>
+            <div class="subject-code">CS403 · Mr. K. Rajan</div>
+          </div>
+          <div class="subject-pct pct-red">68%</div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:68%;background:#DC2626"></div></div>
+        <div class="subject-bottom">
+          <span>Present: 17/25</span><span>Absent: 8</span>
+        </div>
+      </div>
+
+      <div class="subject-card">
+        <div class="subject-top">
+          <div>
+            <div class="subject-name">Computer Networks</div>
+            <div class="subject-code">CS404 · Dr. S. Kumar</div>
+          </div>
+          <div class="subject-pct pct-green">82%</div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:82%;background:#059669"></div></div>
+        <div class="subject-bottom">
+          <span>Present: 41/50</span><span>Absent: 9</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="calendar-card">
+      <div class="cal-header">
+        <div class="cal-title">📅 April 2026 — Attendance Calendar</div>
+        <div class="cal-nav">
+          <button class="cal-btn">← Mar</button>
+          <button class="cal-btn">May →</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-day-label">Sun</div>
+        <div class="cal-day-label">Mon</div>
+        <div class="cal-day-label">Tue</div>
+        <div class="cal-day-label">Wed</div>
+        <div class="cal-day-label">Thu</div>
+        <div class="cal-day-label">Fri</div>
+        <div class="cal-day-label">Sat</div>
+
+        <div class="cal-day holiday">—</div>
+        <div class="cal-day present">1</div>
+        <div class="cal-day present">2</div>
+        <div class="cal-day present">3</div>
+        <div class="cal-day present">4</div>
+        <div class="cal-day absent">5</div>
+        <div class="cal-day holiday">6</div>
+
+        <div class="cal-day holiday">7</div>
+        <div class="cal-day present">8</div>
+        <div class="cal-day present">9</div>
+        <div class="cal-day absent">10</div>
+        <div class="cal-day present">11</div>
+        <div class="cal-day present">12</div>
+        <div class="cal-day holiday">13</div>
+
+        <div class="cal-day holiday">14</div>
+        <div class="cal-day today">15</div>
+        <div class="cal-day holiday">16</div>
+        <div class="cal-day holiday">17</div>
+        <div class="cal-day holiday">18</div>
+        <div class="cal-day holiday">19</div>
+        <div class="cal-day holiday">20</div>
+
+        <div class="cal-day holiday">21</div>
+        <div class="cal-day holiday">22</div>
+        <div class="cal-day holiday">23</div>
+        <div class="cal-day holiday">24</div>
+        <div class="cal-day holiday">25</div>
+        <div class="cal-day holiday">26</div>
+        <div class="cal-day holiday">27</div>
+      </div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:#D1FAE5"></div>Present</div>
+        <div class="leg"><div class="leg-dot" style="background:#FEE2E2"></div>Absent</div>
+        <div class="leg"><div class="leg-dot" style="background:#0D1B3E"></div>Today</div>
+        <div class="leg"><div class="leg-dot" style="background:#F3F4F6"></div>Holiday</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

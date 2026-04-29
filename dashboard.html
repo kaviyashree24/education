@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – Student Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #F4F6FA; }
+
+    /* TOP NAV */
+    .navbar {
+      background: #0D1B3E;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo { font-size: 20px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: #C8960C; }
+    .nav-user { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px;
+      background: #C8960C;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #0D1B3E; font-size: 14px;
+    }
+    .user-info { color: #fff; }
+    .user-name { font-size: 13px; font-weight: 600; }
+    .user-role { font-size: 11px; color: #9CA3AF; }
+    .logout-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 7px 16px;
+      border-radius: 8px; cursor: pointer;
+      font-size: 12px;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+    /* SIDEBAR */
+    .layout { display: flex; min-height: calc(100vh - 66px); }
+    .sidebar {
+      width: 220px; background: #fff;
+      border-right: 1px solid #E5E7EB;
+      padding: 20px 0;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px; cursor: pointer;
+      color: #6B7280; font-size: 14px;
+      transition: all 0.2s; text-decoration: none;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background: #EEF2FF;
+      color: #0D1B3E;
+      border-left: 3px solid #C8960C;
+      font-weight: 600;
+    }
+    .sidebar-icon { font-size: 18px; }
+
+    /* MAIN CONTENT */
+    .main { flex: 1; padding: 28px; }
+    .page-title { font-size: 22px; font-weight: 700; color: #0D1B3E; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: #6B7280; margin-bottom: 24px; }
+
+    /* STAT CARDS */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #E5E7EB;
+      text-align: center;
+    }
+    .stat-icon { font-size: 28px; margin-bottom: 8px; }
+    .stat-val { font-size: 28px; font-weight: 700; color: #0D1B3E; }
+    .stat-val.green { color: #059669; }
+    .stat-val.gold { color: #C8960C; }
+    .stat-val.purple { color: #7C3AED; }
+    .stat-val.red { color: #DC2626; }
+    .stat-label { font-size: 12px; color: #6B7280; margin-top: 4px; }
+
+    /* TWO COLUMN */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #E5E7EB;
+    }
+    .card-title {
+      font-size: 15px; font-weight: 600;
+      color: #0D1B3E; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* TASK ITEMS */
+    .task-item {
+      display: flex; align-items: center;
+      gap: 12px; padding: 12px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%; flex-shrink: 0;
+    }
+    .task-info { flex: 1; }
+    .task-name { font-size: 13px; font-weight: 500; color: #111827; }
+    .task-due { font-size: 11px; color: #6B7280; margin-top: 2px; }
+    .badge {
+      font-size: 11px; padding: 4px 10px;
+      border-radius: 20px; font-weight: 500;
+    }
+    .badge-urgent { background: #FEE2E2; color: #991B1B; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-done { background: #D1FAE5; color: #065F46; }
+
+    /* ATTENDANCE BARS */
+    .att-item {
+      margin-bottom: 14px;
+    }
+    .att-header {
+      display: flex; justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .att-subject { font-size: 13px; color: #111827; font-weight: 500; }
+    .att-pct { font-size: 13px; font-weight: 700; }
+    .att-bar-bg {
+      background: #F3F4F6; border-radius: 4px; height: 8px;
+    }
+    .att-bar-fill { height: 8px; border-radius: 4px; }
+
+    /* QUICK LINKS */
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 12px; margin-top: 20px;
+    }
+    .quick-btn {
+      background: #F4F6FA;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px; padding: 16px;
+      text-align: center; cursor: pointer;
+      text-decoration: none; color: #0D1B3E;
+      transition: all 0.2s;
+    }
+    .quick-btn:hover { background: #0D1B3E; color: #fff; }
+    .quick-icon { font-size: 24px; margin-bottom: 6px; }
+    .quick-label { font-size: 12px; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-logo">Edu<span>Track</span></div>
+  <div class="nav-user">
+    <div class="avatar">KS</div>
+    <div class="user-info">
+      <div class="user-name">Kaviya Shree</div>
+      <div class="user-role">3rd Year · CSE · B.E.</div>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a class="sidebar-item active" href="dashboard.html">
+      <span class="sidebar-icon">🏠</span> Dashboard
+    </a>
+    <a class="sidebar-item" href="attendance.html">
+      <span class="sidebar-icon">📋</span> Attendance
+    </a>
+    <a class="sidebar-item" href="assignments.html">
+      <span class="sidebar-icon">📝</span> Assignments
+    </a>
+    <a class="sidebar-item" href="tests.html">
+      <span class="sidebar-icon">📊</span> Tests & Marks
+    </a>
+    <a class="sidebar-item" href="certificates.html">
+      <span class="sidebar-icon">📜</span> Certificates
+    </a>
+    <a class="sidebar-item" href="profile.html">
+      <span class="sidebar-icon">👤</span> Profile
+    </a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="page-title">Good Morning, Kaviya! 👋</div>
+    <div class="page-sub">Monday, 13 April 2026 · Velalar College of Engineering and Technology</div>
+
+    <!-- STAT CARDS -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-val green">78%</div>
+        <div class="stat-label">Overall Attendance</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-val gold">3</div>
+        <div class="stat-label">Pending Assignments</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-val purple">82%</div>
+        <div class="stat-label">Average Marks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📜</div>
+        <div class="stat-val" style="color:#0D6B72">4</div>
+        <div class="stat-label">Certificates</div>
+      </div>
+    </div>
+
+    <!-- TWO COLUMNS -->
+    <div class="two-col">
+
+      <!-- UPCOMING TASKS -->
+      <div class="card">
+        <div class="card-title">📌 Upcoming Tasks</div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#DC2626"></div>
+          <div class="task-info">
+            <div class="task-name">Data Structures Assignment</div>
+            <div class="task-due">Due: Tomorrow, 11:59 PM</div>
+          </div>
+          <span class="badge badge-urgent">Urgent</span>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#C8960C"></div>
+          <div class="task-info">
+            <div class="task-name">DBMS Internal Test</div>
+            <div class="task-due">Due: 15 Apr 2026</div>
+          </div>
+          <span class="badge badge-pending">Pending</span>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#059669"></div>
+          <div class="task-info">
+            <div class="task-name">OS Lab Record</div>
+            <div class="task-due">Submitted: 10 Apr 2026</div>
+          </div>
+          <span class="badge badge-done">Done ✓</span>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#C8960C"></div>
+          <div class="task-info">
+            <div class="task-name">Computer Networks Assignment</div>
+            <div class="task-due">Due: 20 Apr 2026</div>
+          </div>
+          <span class="badge badge-pending">Pending</span>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE SUMMARY -->
+      <div class="card">
+        <div class="card-title">📋 Attendance Summary</div>
+        <div class="att-item">
+          <div class="att-header">
+            <span class="att-subject">Data Structures</span>
+            <span class="att-pct" style="color:#059669">85%</span>
+          </div>
+          <div class="att-bar-bg">
+            <div class="att-bar-fill" style="width:85%;background:#059669"></div>
+          </div>
+        </div>
+        <div class="att-item">
+          <div class="att-header">
+            <span class="att-subject">Database Management</span>
+            <span class="att-pct" style="color:#C8960C">76%</span>
+          </div>
+          <div class="att-bar-bg">
+            <div class="att-bar-fill" style="width:76%;background:#C8960C"></div>
+          </div>
+        </div>
+        <div class="att-item">
+          <div class="att-header">
+            <span class="att-subject">Operating Systems</span>
+            <span class="att-pct" style="color:#DC2626">68%</span>
+          </div>
+          <div class="att-bar-bg">
+            <div class="att-bar-fill" style="width:68%;background:#DC2626"></div>
+          </div>
+        </div>
+        <div class="att-item">
+          <div class="att-header">
+            <span class="att-subject">Computer Networks</span>
+            <span class="att-pct" style="color:#059669">82%</span>
+          </div>
+          <div class="att-bar-bg">
+            <div class="att-bar-fill" style="width:82%;background:#059669"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="card" style="margin-top:20px">
+      <div class="card-title">⚡ Quick Access</div>
+      <div class="quick-grid">
+        <a class="quick-btn" href="attendance.html">
+          <div class="quick-icon">📋</div>
+          <div class="quick-label">View Attendance</div>
+        </a>
+        <a class="quick-btn" href="assignments.html">
+          <div class="quick-icon">📝</div>
+          <div class="quick-label">Submit Assignment</div>
+        </a>
+        <a class="quick-btn" href="certificates.html">
+          <div class="quick-icon">📜</div>
+          <div class="quick-label">My Certificates</div>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

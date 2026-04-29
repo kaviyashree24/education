@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – Student Dashboard</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',sans-serif; background:#F4F6FA; }
+    .navbar { background:#0D1B3E; padding:14px 28px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+    .nav-logo { font-size:20px; font-weight:700; color:#fff; }
+    .nav-logo span { color:#C8960C; }
+    .nav-right { display:flex; align-items:center; gap:14px; }
+    .avatar { width:38px; height:38px; background:#C8960C; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:#0D1B3E; font-size:14px; cursor:pointer; }
+    .user-name { font-size:13px; font-weight:600; color:#fff; }
+    .user-role { font-size:11px; color:#9CA3AF; }
+    .logout-btn { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:7px 16px; border-radius:8px; cursor:pointer; font-size:12px; }
+    .notif-bell { position:relative; cursor:pointer; font-size:20px; }
+    .notif-count { position:absolute; top:-4px; right:-6px; background:#DC2626; color:#fff; border-radius:50%; width:16px; height:16px; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .layout { display:flex; min-height:calc(100vh - 66px); }
+    .sidebar { width:230px; background:#fff; border-right:1px solid #E5E7EB; padding:16px 0; position:sticky; top:66px; height:calc(100vh - 66px); overflow-y:auto; flex-shrink:0; }
+    .sidebar-section { font-size:10px; font-weight:700; color:#9CA3AF; letter-spacing:1.2px; padding:14px 20px 5px; text-transform:uppercase; }
+    .sidebar-item { display:flex; align-items:center; gap:10px; padding:10px 20px; cursor:pointer; color:#6B7280; font-size:13px; transition:all 0.2s; text-decoration:none; border-left:3px solid transparent; }
+    .sidebar-item:hover, .sidebar-item.active { background:#EEF2FF; color:#0D1B3E; border-left-color:#C8960C; font-weight:600; }
+    .new-badge { background:#DC2626; color:#fff; font-size:9px; padding:2px 6px; border-radius:10px; font-weight:700; margin-left:auto; }
+    .main { flex:1; padding:24px 28px; overflow-y:auto; }
+    .page-title { font-size:22px; font-weight:700; color:#0D1B3E; margin-bottom:3px; }
+    .page-sub { font-size:13px; color:#6B7280; margin-bottom:22px; }
+    .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+    .stat-card { background:#fff; border-radius:14px; padding:18px; border:1px solid #E5E7EB; text-align:center; }
+    .stat-val { font-size:26px; font-weight:700; }
+    .stat-label { font-size:11px; color:#6B7280; margin-top:3px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+    .card { background:#fff; border-radius:14px; padding:18px; border:1px solid #E5E7EB; margin-bottom:18px; }
+    .card-title { font-size:14px; font-weight:600; color:#0D1B3E; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .task-item { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #F3F4F6; }
+    .task-item:last-child { border-bottom:none; }
+    .task-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+    .task-name { font-size:12px; font-weight:500; color:#111827; }
+    .task-due { font-size:10px; color:#6B7280; margin-top:1px; }
+    .badge { font-size:10px; padding:3px 9px; border-radius:20px; font-weight:600; }
+    .badge-urgent { background:#FEE2E2; color:#991B1B; }
+    .badge-pending { background:#FEF3C7; color:#92400E; }
+    .badge-done { background:#D1FAE5; color:#065F46; }
+    .att-item { margin-bottom:12px; }
+    .att-header { display:flex; justify-content:space-between; margin-bottom:5px; }
+    .att-sub { font-size:12px; color:#111827; font-weight:500; }
+    .att-pct { font-size:12px; font-weight:700; }
+    .att-bar-bg { background:#F3F4F6; border-radius:4px; height:7px; }
+    .att-bar-fill { height:7px; border-radius:4px; }
+    /* NEW FEATURES GRID */
+    .features-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .feature-btn { background:#F4F6FA; border:1px solid #E5E7EB; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer; text-decoration:none; color:#0D1B3E; transition:all 0.2s; display:block; }
+    .feature-btn:hover { background:#0D1B3E; color:#fff; transform:translateY(-2px); box-shadow:0 4px 12px rgba(13,27,62,0.15); }
+    .feature-icon { font-size:22px; margin-bottom:6px; }
+    .feature-label { font-size:11px; font-weight:600; color:#0D1B3E; }
+    .feature-btn:hover .feature-label { color:#C8960C; }
+    /* CHAT */
+    .chat-wrap { height:400px; display:flex; flex-direction:column; }
+    .chat-header { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid #F3F4F6; margin-bottom:12px; }
+    .chat-select { flex:1; padding:7px 12px; border:1px solid #E5E7EB; border-radius:8px; font-size:13px; outline:none; }
+    .chat-messages { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:4px; }
+    .chat-messages::-webkit-scrollbar { width:4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background:#E5E7EB; border-radius:4px; }
+    .msg { display:flex; flex-direction:column; max-width:75%; }
+    .msg.sent { align-self:flex-end; align-items:flex-end; }
+    .msg.recv { align-self:flex-start; align-items:flex-start; }
+    .msg-bubble { padding:9px 13px; border-radius:14px; font-size:12.5px; line-height:1.5; }
+    .msg.sent .msg-bubble { background:#0D1B3E; color:#fff; border-bottom-right-radius:4px; }
+    .msg.recv .msg-bubble { background:#F3F4F6; color:#111827; border-bottom-left-radius:4px; }
+    .msg-time { font-size:10px; color:#9CA3AF; margin-top:3px; padding:0 4px; }
+    .msg-sender { font-size:10px; color:#6B7280; margin-bottom:2px; font-weight:600; }
+    .subject-tag-chat { font-size:10px; background:#EDE9FE; color:#5B21B6; padding:3px 10px; border-radius:10px; margin-bottom:6px; display:inline-block; }
+    .chat-input-row { display:flex; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #F3F4F6; }
+    .chat-input { flex:1; padding:10px 14px; border:1px solid #E5E7EB; border-radius:10px; font-size:13px; outline:none; }
+    .chat-input:focus { border-color:#C8960C; }
+    .chat-send-btn { background:#0D1B3E; color:#fff; border:none; border-radius:10px; padding:10px 18px; font-size:13px; font-weight:600; cursor:pointer; }
+    .chat-send-btn:hover { background:#C8960C; color:#0D1B3E; }
+    /* PROFILE */
+    .profile-top { background:linear-gradient(135deg,#0D1B3E,#0D6B72); border-radius:14px; padding:24px; display:flex; align-items:center; gap:20px; margin-bottom:16px; }
+    .profile-avatar-big { width:80px; height:80px; border-radius:50%; background:#C8960C; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:700; color:#0D1B3E; border:3px solid rgba(255,255,255,0.3); flex-shrink:0; }
+    .profile-name { font-size:20px; font-weight:700; color:#fff; margin-bottom:3px; }
+    .profile-sub { font-size:12px; color:rgba(255,255,255,0.7); margin-bottom:10px; }
+    .social-links { display:flex; gap:10px; flex-wrap:wrap; }
+    .social-btn { display:flex; align-items:center; gap:6px; padding:7px 16px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; border:none; transition:opacity 0.2s; }
+    .social-btn:hover { opacity:0.85; }
+    .skill-tag { display:inline-block; background:#EEF2FF; color:#3730A3; font-size:11px; padding:4px 10px; border-radius:20px; margin:3px; }
+    .btn { padding:10px 22px; border-radius:10px; border:none; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+    .btn-primary { background:#0D1B3E; color:#fff; }
+    .btn-primary:hover { background:#C8960C; color:#0D1B3E; }
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; align-items:center; justify-content:center; }
+    .modal-overlay.show { display:flex; }
+    .modal { background:#fff; border-radius:16px; padding:28px; width:480px; max-width:95%; }
+    .modal-title { font-size:17px; font-weight:700; color:#0D1B3E; margin-bottom:16px; }
+    .modal-label { font-size:12px; color:#6B7280; font-weight:600; display:block; margin-bottom:6px; margin-top:12px; }
+    .modal-input { width:100%; padding:10px 14px; border:1px solid #E5E7EB; border-radius:10px; font-size:14px; outline:none; }
+    .modal-input:focus { border-color:#C8960C; }
+    .modal-btns { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+    .btn-cancel { background:#F3F4F6; color:#6B7280; }
+    /* NOTIF DROPDOWN */
+    .notif-dropdown { position:fixed; top:66px; right:20px; width:320px; background:#fff; border-radius:14px; border:1px solid #E5E7EB; box-shadow:0 8px 32px rgba(0,0,0,0.12); z-index:200; display:none; }
+    .notif-dropdown.show { display:block; }
+    .notif-header-d { padding:14px 18px; border-bottom:1px solid #F3F4F6; font-size:14px; font-weight:600; color:#0D1B3E; }
+    .notif-item { padding:12px 18px; border-bottom:1px solid #F3F4F6; display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+    .notif-item:hover { background:#F9FAFB; }
+    .notif-dot-n { width:8px; height:8px; border-radius:50%; background:#DC2626; flex-shrink:0; margin-top:5px; }
+    .notif-text-n { font-size:12px; color:#111827; line-height:1.5; }
+    .notif-time-n { font-size:10px; color:#9CA3AF; margin-top:2px; }
+    /* QUICK LINKS */
+    .quick-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    .quick-btn { background:#F4F6FA; border:1px solid #E5E7EB; border-radius:10px; padding:12px; text-align:center; text-decoration:none; color:#0D1B3E; transition:all 0.2s; display:block; }
+    .quick-btn:hover { background:#0D1B3E; color:#fff; }
+    .quick-icon { font-size:20px; margin-bottom:4px; }
+    .quick-label { font-size:11px; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-logo">Edu<span>Track</span></div>
+  <div class="nav-right">
+    <div class="notif-bell" onclick="toggleNotif()">🔔<div class="notif-count">4</div></div>
+    <div class="avatar">KS</div>
+    <div><div class="user-name">Kaviya Shree</div><div class="user-role">3rd Year · CSE · B.E.</div></div>
+    <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION DROPDOWN -->
+<div class="notif-dropdown" id="notifDropdown">
+  <div class="notif-header-d">🔔 Notifications (4 new)</div>
+  <div class="notif-item"><div class="notif-dot-n"></div><div><div class="notif-text-n">⚠️ <b>Data Structures Assignment</b> due tomorrow at 11:59 PM!</div><div class="notif-time-n">2 hours ago</div></div></div>
+  <div class="notif-item"><div class="notif-dot-n"></div><div><div class="notif-text-n">✅ Your OD request for <b>Niral Thiruvizha</b> has been approved by Prof. Sudha</div><div class="notif-time-n">4 hours ago</div></div></div>
+  <div class="notif-item"><div class="notif-dot-n"></div><div><div class="notif-text-n">📅 <b>DBMS Internal Test</b> scheduled for 15 Apr 2026</div><div class="notif-time-n">Yesterday</div></div></div>
+  <div class="notif-item"><div class="notif-dot-n"></div><div><div class="notif-text-n">💼 <b>Placement Training</b> starts 21 Apr — Aptitude & Reasoning (10 days)</div><div class="notif-time-n">Yesterday</div></div></div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">Main</div>
+    <a class="sidebar-item active" href="dashboard.html">🏠 Dashboard</a>
+    <a class="sidebar-item" href="attendance.html">📋 Attendance</a>
+    <a class="sidebar-item" href="assignments.html">📝 Assignments</a>
+    <a class="sidebar-item" href="tests.html">📊 Tests & Marks</a>
+    <a class="sidebar-item" href="certificates.html">📜 Certificates</a>
+    <div class="sidebar-section">New Features</div>
+    <a class="sidebar-item" href="new-features.html">🏥 OD Request <span class="new-badge">NEW</span></a>
+    <a class="sidebar-item" href="new-features.html">📅 Leave Request <span class="new-badge">NEW</span></a>
+    <a class="sidebar-item" href="new-features.html">🚌 Bus & Transport <span class="new-badge">NEW</span></a>
+    <a class="sidebar-item" href="new-features.html">🤖 AI Courses <span class="new-badge">NEW</span></a>
+    <a class="sidebar-item" href="new-features.html">🏆 Common Test <span class="new-badge">NEW</span></a>
+    <a class="sidebar-item" href="new-features.html">💼 Placement Training</a>
+    <div class="sidebar-section">Communication</div>
+    <a class="sidebar-item" href="#chat-section">💬 Chat with Faculty</a>
+    <div class="sidebar-section">Profile</div>
+    <a class="sidebar-item" href="profile.html">👤 My Profile</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="page-title">Good Morning, Kaviya! 👋</div>
+    <div class="page-sub">Monday, 28 April 2026 · Velalar College of Engineering and Technology</div>
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="stat-card"><div style="font-size:26px;margin-bottom:6px">📋</div><div class="stat-val" style="color:#059669">78%</div><div class="stat-label">Attendance</div></div>
+      <div class="stat-card"><div style="font-size:26px;margin-bottom:6px">📝</div><div class="stat-val" style="color:#C8960C">3</div><div class="stat-label">Pending Tasks</div></div>
+      <div class="stat-card"><div style="font-size:26px;margin-bottom:6px">📊</div><div class="stat-val" style="color:#7C3AED">82%</div><div class="stat-label">Avg Marks</div></div>
+      <div class="stat-card"><div style="font-size:26px;margin-bottom:6px">📜</div><div class="stat-val" style="color:#0D6B72">4</div><div class="stat-label">Certificates</div></div>
+    </div>
+
+    <!-- NEW FEATURES QUICK ACCESS -->
+    <div class="card">
+      <div class="card-title">⚡ Quick Access — New Features</div>
+      <div class="features-grid">
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">🏥</div><div class="feature-label">OD Request</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">📅</div><div class="feature-label">Leave Request</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">🚌</div><div class="feature-label">Bus & Transport</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">🤖</div><div class="feature-label">AI Courses</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">🏆</div><div class="feature-label">Common Test</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">🥇</div><div class="feature-label">Leaderboard</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">💼</div><div class="feature-label">Placement</div></a>
+        <a class="feature-btn" href="new-features.html"><div class="feature-icon">👨‍🏫</div><div class="feature-label">Faculty Panel</div></a>
+      </div>
+    </div>
+
+    <!-- TASKS + ATTENDANCE -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📌 Upcoming Tasks</div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#DC2626"></div>
+          <div style="flex:1"><div class="task-name">Data Structures Assignment</div><div class="task-due">Due: Tomorrow, 11:59 PM</div></div>
+          <span class="badge badge-urgent">Urgent</span>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#C8960C"></div>
+          <div style="flex:1"><div class="task-name">DBMS Internal Test</div><div class="task-due">Due: 15 Apr 2026</div></div>
+          <span class="badge badge-pending">Pending</span>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#059669"></div>
+          <div style="flex:1"><div class="task-name">OS Lab Record</div><div class="task-due">Submitted: 10 Apr 2026</div></div>
+          <span class="badge badge-done">Done ✓</span>
+        </div>
+        <div class="task-item">
+          <div class="task-dot" style="background:#C8960C"></div>
+          <div style="flex:1"><div class="task-name">Computer Networks Assignment</div><div class="task-due">Due: 20 Apr 2026</div></div>
+          <span class="badge badge-pending">Pending</span>
+        </div>
+        <div class="quick-grid">
+          <a class="quick-btn" href="attendance.html"><div class="quick-icon">📋</div><div class="quick-label">Attendance</div></a>
+          <a class="quick-btn" href="assignments.html"><div class="quick-icon">📝</div><div class="quick-label">Assignments</div></a>
+          <a class="quick-btn" href="certificates.html"><div class="quick-icon">📜</div><div class="quick-label">Certificates</div></a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Attendance Summary</div>
+        <div class="att-item">
+          <div class="att-header"><span class="att-sub">Data Structures (CS401)</span><span class="att-pct" style="color:#059669">85%</span></div>
+          <div class="att-bar-bg"><div class="att-bar-fill" style="width:85%;background:#059669"></div></div>
+        </div>
+        <div class="att-item">
+          <div class="att-header"><span class="att-sub">Database Management (CS402)</span><span class="att-pct" style="color:#C8960C">76%</span></div>
+          <div class="att-bar-bg"><div class="att-bar-fill" style="width:76%;background:#C8960C"></div></div>
+        </div>
+        <div class="att-item">
+          <div class="att-header"><span class="att-sub">Operating Systems (CS403)</span><span class="att-pct" style="color:#DC2626">68%</span></div>
+          <div class="att-bar-bg"><div class="att-bar-fill" style="width:68%;background:#DC2626"></div></div>
+        </div>
+        <div class="att-item">
+          <div class="att-header"><span class="att-sub">Computer Networks (CS404)</span><span class="att-pct" style="color:#059669">82%</span></div>
+          <div class="att-bar-bg"><div class="att-bar-fill" style="width:82%;background:#059669"></div></div>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:#FEE2E2;border-radius:10px;font-size:12px;color:#991B1B;">
+          ⚠️ <b>OS attendance is 68%</b> — below 75% minimum. Attend next 4 classes!
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT BOX -->
+    <div class="card" id="chat-section">
+      <div class="card-title">💬 Chat with Faculty — Subject Doubts (One-to-One)</div>
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <div style="font-size:13px;font-weight:600;color:#0D1B3E;white-space:nowrap">Chat with:</div>
+          <select class="chat-select" onchange="loadChat(this.value)">
+            <option value="sudha">Prof. E. Sudha — DBMS (CS402)</option>
+            <option value="priya">Dr. R. Priya — Data Structures (CS401)</option>
+            <option value="rajan">Mr. K. Rajan — Operating Systems (CS403)</option>
+            <option value="kumar">Dr. S. Kumar — Computer Networks (CS404)</option>
+          </select>
+          <div id="onlineDot" style="width:9px;height:9px;background:#059669;border-radius:50%;flex-shrink:0"></div>
+          <div id="onlineText" style="font-size:11px;color:#059669;white-space:nowrap;font-weight:600">● Online</div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <span class="subject-tag-chat">📚 DBMS (CS402)</span>
+          <div class="msg recv"><div class="msg-sender">Prof. E. Sudha</div><div class="msg-bubble">Hello Kaviya! How can I help you with DBMS today?</div><div class="msg-time">10:02 AM</div></div>
+          <div class="msg sent"><div class="msg-bubble">Mam, I have a doubt in normalization. Can you explain 3NF?</div><div class="msg-time">10:05 AM</div></div>
+          <div class="msg recv"><div class="msg-sender">Prof. E. Sudha</div><div class="msg-bubble">Of course! 3NF means every non-prime attribute must be non-transitively dependent on the primary key. We split transitive dependencies into separate tables!</div><div class="msg-time">10:08 AM</div></div>
+          <div class="msg sent"><div class="msg-bubble">Thank you Mam! So we create a separate Department table?</div><div class="msg-time">10:10 AM</div></div>
+          <div class="msg recv"><div class="msg-sender">Prof. E. Sudha</div><div class="msg-bubble">Exactly! Department(DeptID, DeptName) and Student(RollNo, Name, DeptID). Now it's in 3NF! 👍</div><div class="msg-time">10:12 AM</div></div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" type="text" placeholder="Type your subject doubt here... (Press Enter to send)"/>
+          <button class="chat-send-btn" onclick="sendMessage()">Send →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE with LinkedIn + GitHub -->
+    <div class="card">
+      <div class="card-title">👤 My Profile</div>
+      <div class="profile-top">
+        <div class="profile-avatar-big">KS</div>
+        <div style="flex:1">
+          <div class="profile-name">Kaviya Shree</div>
+          <div class="profile-sub">B.E. Computer Science · 3rd Year · Sem 6 · Roll No: 21CS045</div>
+          <div class="profile-sub">NMNT ID: NMNTSTD73290822 · Mentor: Prof. E. Sudha · Team Nexus 🏆</div>
+          <div class="social-links">
+            <a class="social-btn" id="linkedinBtn" href="https://linkedin.com/in/kaviyashree" target="_blank" style="background:#0A66C2;color:#fff">🔗 LinkedIn</a>
+            <a class="social-btn" id="githubBtn" href="https://github.com/kaviyashree" target="_blank" style="background:#24292F;color:#fff">🐙 GitHub</a>
+            <button class="social-btn" onclick="openEditSocial()" style="background:#C8960C;color:#0D1B3E">✏️ Edit Links</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-bottom:0">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#0D1B3E;margin-bottom:10px">🛠️ Technical Skills</div>
+          <div>
+            <span class="skill-tag">Python</span><span class="skill-tag">React.js</span><span class="skill-tag">Django</span>
+            <span class="skill-tag">MySQL</span><span class="skill-tag">HTML/CSS</span><span class="skill-tag">JavaScript</span><span class="skill-tag">GitHub</span>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:#0D1B3E;margin:12px 0 8px">💼 Job Interests</div>
+          <div>
+            <span class="skill-tag" style="background:#D1FAE5;color:#065F46">Full Stack Developer</span>
+            <span class="skill-tag" style="background:#EDE9FE;color:#5B21B6">Data Engineer</span>
+            <span class="skill-tag" style="background:#FEF3C7;color:#92400E">Cloud Architect</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#0D1B3E;margin-bottom:10px">🔗 Social Links</div>
+          <div style="font-size:13px;color:#0A66C2;margin-bottom:6px">🔗 linkedin.com/in/kaviyashree</div>
+          <div style="font-size:13px;color:#24292F;margin-bottom:14px">🐙 github.com/kaviyashree</div>
+          <button class="btn btn-primary" style="width:100%" onclick="openEditSocial()">✏️ Update Profile & Social Links</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT SOCIAL MODAL -->
+<div class="modal-overlay" id="editSocialModal">
+  <div class="modal">
+    <div class="modal-title">✏️ Update Social Links & Skills</div>
+    <label class="modal-label">LinkedIn Profile URL</label>
+    <input class="modal-input" id="liInput" type="text" value="https://linkedin.com/in/kaviyashree"/>
+    <label class="modal-label">GitHub Profile URL</label>
+    <input class="modal-input" id="ghInput" type="text" value="https://github.com/kaviyashree"/>
+    <label class="modal-label">Technical Skills (comma separated)</label>
+    <input class="modal-input" id="skillInput" type="text" value="Python, React.js, Django, MySQL, JavaScript"/>
+    <label class="modal-label">Job Interests</label>
+    <input class="modal-input" id="jobInput" type="text" value="Full Stack Developer, Data Engineer"/>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeEditSocial()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditSocial()">Save Changes ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Notification
+  function toggleNotif() { document.getElementById('notifDropdown').classList.toggle('show'); }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.notif-bell') && !e.target.closest('.notif-dropdown'))
+      document.getElementById('notifDropdown').classList.remove('show');
+  });
+
+  // Chat data
+  const chatData = {
+    sudha: { name:"Prof. E. Sudha", subject:"DBMS (CS402)", online:true,
+      msgs:[
+        {t:"recv",m:"Hello Kaviya! How can I help you with DBMS today?",time:"10:02 AM"},
+        {t:"sent",m:"Mam, I have a doubt in normalization. Can you explain 3NF?",time:"10:05 AM"},
+        {t:"recv",m:"3NF means every non-prime attribute must be non-transitively dependent on the primary key. We split transitive dependencies into separate tables!",time:"10:08 AM"},
+        {t:"sent",m:"Thank you Mam! So we create a separate Department table?",time:"10:10 AM"},
+        {t:"recv",m:"Exactly! Department(DeptID, DeptName) and Student(RollNo, Name, DeptID). Now it's in 3NF! 👍",time:"10:12 AM"},
+      ]},
+    priya: { name:"Dr. R. Priya", subject:"Data Structures (CS401)", online:true,
+      msgs:[
+        {t:"recv",m:"Hi Kaviya! Any doubts in Data Structures?",time:"9:30 AM"},
+        {t:"sent",m:"Mam, I am confused about QuickSort worst case time complexity.",time:"9:32 AM"},
+        {t:"recv",m:"Worst case of QuickSort is O(n²) — when pivot is always smallest or largest. Average case is O(n log n)!",time:"9:35 AM"},
+      ]},
+    rajan: { name:"Mr. K. Rajan", subject:"Operating Systems (CS403)", online:false,
+      msgs:[
+        {t:"recv",m:"Hello! Any OS doubts?",time:"Yesterday"},
+        {t:"sent",m:"Sir, what is the difference between process and thread?",time:"Yesterday"},
+        {t:"recv",m:"Process is independent program with own memory. Thread is lightweight unit within process sharing same memory. Threads are faster!",time:"Yesterday"},
+      ]},
+    kumar: { name:"Dr. S. Kumar", subject:"Computer Networks (CS404)", online:true,
+      msgs:[
+        {t:"recv",m:"Hi Kaviya! What's your doubt in Networks?",time:"11:00 AM"},
+        {t:"sent",m:"Sir, can you explain TCP vs UDP difference?",time:"11:02 AM"},
+        {t:"recv",m:"TCP is connection-oriented, reliable, ordered — used for web, email. UDP is connectionless, faster but no guarantee — used for streaming, gaming!",time:"11:05 AM"},
+      ]},
+  };
+
+  function loadChat(fac) {
+    const d = chatData[fac];
+    const c = document.getElementById('chatMessages');
+    c.innerHTML = `<span class="subject-tag-chat">📚 ${d.subject}</span>`;
+    d.msgs.forEach(m => {
+      c.innerHTML += `<div class="msg ${m.t}">${m.t==='recv'?`<div class="msg-sender">${d.name}</div>`:''}<div class="msg-bubble">${m.m}</div><div class="msg-time">${m.time}</div></div>`;
+    });
+    c.scrollTop = c.scrollHeight;
+    const dot = document.getElementById('onlineDot');
+    const txt = document.getElementById('onlineText');
+    dot.style.background = d.online ? '#059669' : '#9CA3AF';
+    txt.textContent = d.online ? '● Online' : '● Offline';
+    txt.style.color = d.online ? '#059669' : '#9CA3AF';
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const now = new Date();
+    const time = now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes()+' '+(now.getHours()<12?'AM':'PM');
+    const c = document.getElementById('chatMessages');
+    c.innerHTML += `<div class="msg sent"><div class="msg-bubble">${text}</div><div class="msg-time">${time}</div></div>`;
+    input.value = '';
+    c.scrollTop = c.scrollHeight;
+    setTimeout(() => {
+      c.innerHTML += `<div class="msg recv"><div class="msg-sender">Faculty</div><div class="msg-bubble">Thank you for your question! I'll get back to you shortly. Please refer to course material in the meantime. 📚</div><div class="msg-time">${time}</div></div>`;
+      c.scrollTop = c.scrollHeight;
+    }, 1500);
+  }
+
+  document.getElementById('chatInput').addEventListener('keypress', e => { if (e.key==='Enter') sendMessage(); });
+
+  function openEditSocial() { document.getElementById('editSocialModal').classList.add('show'); }
+  function closeEditSocial() { document.getElementById('editSocialModal').classList.remove('show'); }
+  function saveEditSocial() {
+    const li = document.getElementById('liInput').value;
+    const gh = document.getElementById('ghInput').value;
+    document.getElementById('linkedinBtn').href = li;
+    document.getElementById('githubBtn').href = gh;
+    closeEditSocial();
+    alert('✅ Profile updated! LinkedIn & GitHub links saved successfully.');
+  }
+
+  // Auto scroll chat
+  document.getElementById('chatMessages').scrollTop = 9999;
+</script>
+</body>
+</html>

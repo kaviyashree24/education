@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0D1B3E;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-box {
+      background: #112244;
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 420px;
+      border: 1px solid rgba(200,150,12,0.3);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: #C8960C;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .logo-text span { color: #C8960C; }
+
+    .tagline {
+      text-align: center;
+      color: #9CA3AF;
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+
+    .role-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .role-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: #9CA3AF;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .role-btn.active {
+      background: #C8960C;
+      border-color: #C8960C;
+      color: #0D1B3E;
+      font-weight: 600;
+    }
+
+    .role-btn:hover { border-color: #C8960C; color: #C8960C; }
+
+    label {
+      display: block;
+      color: #9CA3AF;
+      font-size: 12px;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus { border-color: #C8960C; }
+
+    .login-btn {
+      width: 100%;
+      margin-top: 24px;
+      background: #C8960C;
+      color: #0D1B3E;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .login-btn:hover { opacity: 0.9; }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 20px;
+      color: #6B7280;
+      font-size: 12px;
+    }
+
+    .error-msg {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <div class="logo-text">Edu<span>Track</span></div>
+  </div>
+
+  <p class="tagline">Centralized Academic Management System</p>
+
+  <!-- Role Tabs -->
+  <div class="role-tabs">
+    <button class="role-btn active" onclick="setRole('student', this)">Student</button>
+    <button class="role-btn" onclick="setRole('faculty', this)">Faculty</button>
+    <button class="role-btn" onclick="setRole('admin', this)">Admin</button>
+  </div>
+
+  <!-- Form -->
+  <label>College ID / Email</label>
+  <input type="text" id="email" placeholder="Enter your college email" />
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Enter your password" />
+
+  <div class="error-msg" id="errorMsg">❌ Invalid credentials. Please try again.</div>
+
+  <button class="login-btn" onclick="handleLogin()">Login to EduTrack</button>
+
+  <p class="footer-text">
+    Velalar College of Engineering and Technology, Erode<br/>
+    Naan Mudhalvan – Niral Thiruvizha 2025–26
+  </p>
+
+</div>
+
+<script>
+  let currentRole = 'student';
+
+  function setRole(role, btn) {
+    currentRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!email || !password) {
+      errorMsg.style.display = 'block';
+      errorMsg.textContent = '❌ Please enter email and password.';
+      return;
+    }
+
+    // Demo login credentials
+    const users = {
+      student: { email: 'student@velalar.edu.in', password: '123456', page: 'dashboard.html' },
+      faculty: { email: 'faculty@velalar.edu.in', password: '123456', page: 'faculty.html' },
+      admin:   { email: 'admin@velalar.edu.in',   password: '123456', page: 'admin.html' },
+    };
+
+    const user = users[currentRole];
+
+    if (email === user.email && password === user.password) {
+      errorMsg.style.display = 'none';
+      window.location.href = user.page;
+    } else {
+      errorMsg.style.display = 'block';
+      errorMsg.textContent = '❌ Invalid credentials. Please try again.';
+    }
+  }
+</script>
+
+</body>
+</html>

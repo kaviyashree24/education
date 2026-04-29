@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – Tests & Marks</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #F4F6FA; }
+
+    .navbar {
+      background: #0D1B3E; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-size: 20px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: #C8960C; }
+    .nav-user { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; background: #C8960C;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; color: #0D1B3E; font-size: 14px;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .user-role { font-size: 11px; color: #9CA3AF; }
+    .logout-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 12px;
+    }
+
+    .layout { display: flex; min-height: calc(100vh - 66px); }
+    .sidebar { width: 220px; background: #fff; border-right: 1px solid #E5E7EB; padding: 20px 0; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px; cursor: pointer; color: #6B7280;
+      font-size: 14px; transition: all 0.2s; text-decoration: none;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background: #EEF2FF; color: #0D1B3E;
+      border-left: 3px solid #C8960C; font-weight: 600;
+    }
+
+    .main { flex: 1; padding: 28px; }
+    .page-title { font-size: 22px; font-weight: 700; color: #0D1B3E; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: #6B7280; margin-bottom: 24px; }
+
+    /* STAT ROW */
+    .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #E5E7EB; text-align: center; }
+    .stat-icon { font-size: 28px; margin-bottom: 8px; }
+    .stat-val { font-size: 28px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: #6B7280; margin-top: 4px; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab { padding: 9px 22px; border-radius: 20px; border: 1.5px solid #E5E7EB; background: #fff; color: #6B7280; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+    .tab.active { background: #0D1B3E; color: #fff; border-color: #0D1B3E; font-weight: 600; }
+
+    /* TEST CARDS */
+    .test-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 24px; }
+    .test-card { background: #fff; border-radius: 14px; border: 1px solid #E5E7EB; overflow: hidden; transition: box-shadow 0.2s; }
+    .test-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .test-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .test-subject { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .test-badge { font-size: 11px; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+    .badge-live { background: #FEE2E2; color: #991B1B; animation: pulse 1.5s infinite; }
+    .badge-upcoming { background: #EDE9FE; color: #5B21B6; }
+    .badge-completed { background: #D1FAE5; color: #065F46; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    .test-body { padding: 0 20px 16px; }
+    .test-name { font-size: 15px; font-weight: 700; color: #0D1B3E; margin-bottom: 8px; }
+    .test-meta { display: flex; gap: 16px; font-size: 12px; color: #6B7280; margin-bottom: 14px; }
+    .test-footer { padding: 14px 20px; border-top: 1px solid #F3F4F6; display: flex; justify-content: space-between; align-items: center; }
+    .marks-display { font-size: 13px; color: #6B7280; }
+    .marks-display span { font-size: 20px; font-weight: 700; color: #0D1B3E; }
+    .start-btn { background: #DC2626; color: #fff; border: none; border-radius: 8px; padding: 9px 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .start-btn.upcoming-btn { background: #EDE9FE; color: #5B21B6; cursor: not-allowed; }
+    .start-btn.view-btn { background: #0D1B3E; }
+    .start-btn:hover:not(.upcoming-btn) { opacity: 0.85; }
+
+    /* MARKS TABLE */
+    .card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #E5E7EB; margin-bottom: 20px; }
+    .card-title { font-size: 15px; font-weight: 600; color: #0D1B3E; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #F4F6FA; padding: 10px 14px; text-align: left; font-weight: 600; color: #6B7280; border-bottom: 1px solid #E5E7EB; font-size: 12px; }
+    td { padding: 12px 14px; border-bottom: 1px solid #F3F4F6; }
+    tr:hover td { background: #F9FAFB; }
+    .grade { font-weight: 700; font-size: 15px; }
+    .grade-a { color: #059669; }
+    .grade-b { color: #C8960C; }
+    .grade-c { color: #DC2626; }
+    .marks-bar-bg { background: #F3F4F6; border-radius: 4px; height: 6px; width: 100px; }
+    .marks-bar-fill { height: 6px; border-radius: 4px; }
+
+    /* QUIZ MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .quiz-modal { background: #fff; border-radius: 16px; padding: 32px; width: 560px; max-width: 95%; }
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .quiz-title { font-size: 18px; font-weight: 700; color: #0D1B3E; }
+    .timer { background: #FEE2E2; color: #991B1B; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+    .quiz-sub { font-size: 13px; color: #6B7280; margin-bottom: 24px; }
+    .question-num { font-size: 12px; color: #6B7280; margin-bottom: 8px; }
+    .question-text { font-size: 15px; font-weight: 600; color: #0D1B3E; margin-bottom: 20px; }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .option-btn {
+      padding: 12px 18px; border-radius: 10px;
+      border: 1.5px solid #E5E7EB; background: #fff;
+      font-size: 14px; text-align: left; cursor: pointer; transition: all 0.2s;
+    }
+    .option-btn:hover { border-color: #C8960C; background: #FEF3C7; }
+    .option-btn.selected { border-color: #0D1B3E; background: #EEF2FF; font-weight: 600; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; }
+    .quiz-progress { font-size: 12px; color: #6B7280; }
+    .next-btn { background: #0D1B3E; color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-logo">Edu<span>Track</span></div>
+  <div class="nav-user">
+    <div class="avatar">KS</div>
+    <div>
+      <div class="user-name">Kaviya Shree</div>
+      <div class="user-role">3rd Year · CSE · B.E.</div>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a class="sidebar-item" href="dashboard.html"><span>🏠</span> Dashboard</a>
+    <a class="sidebar-item" href="attendance.html"><span>📋</span> Attendance</a>
+    <a class="sidebar-item" href="assignments.html"><span>📝</span> Assignments</a>
+    <a class="sidebar-item active" href="tests.html"><span>📊</span> Tests & Marks</a>
+    <a class="sidebar-item" href="certificates.html"><span>📜</span> Certificates</a>
+    <a class="sidebar-item" href="profile.html"><span>👤</span> Profile</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="page-title">📊 Tests & Marks</div>
+    <div class="page-sub">Semester 6 · April 2026 · Velalar College of Engineering</div>
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-val" style="color:#DC2626">1</div>
+        <div class="stat-label">Live Now</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🟣</div>
+        <div class="stat-val" style="color:#7C3AED">2</div>
+        <div class="stat-label">Upcoming</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val" style="color:#059669">5</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-val" style="color:#C8960C">82%</div>
+        <div class="stat-label">Average Score</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active">All Tests</button>
+      <button class="tab">Live</button>
+      <button class="tab">Upcoming</button>
+      <button class="tab">Completed</button>
+    </div>
+
+    <!-- TEST CARDS -->
+    <div class="test-grid">
+
+      <div class="test-card">
+        <div class="test-header">
+          <span class="test-subject" style="color:#DC2626">DBMS · CS402</span>
+          <span class="test-badge badge-live">🔴 Live Now</span>
+        </div>
+        <div class="test-body">
+          <div class="test-name">Internal Assessment — Unit 2</div>
+          <div class="test-meta">
+            <span>⏱ 45 Minutes</span>
+            <span>❓ 30 Questions</span>
+            <span>📊 50 Marks</span>
+          </div>
+        </div>
+        <div class="test-footer">
+          <div class="marks-display">Ends at <span style="font-size:14px">4:30 PM</span></div>
+          <button class="start-btn" onclick="openQuiz()">Start Test →</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-header">
+          <span class="test-subject" style="color:#7C3AED">CS401 · Data Structures</span>
+          <span class="test-badge badge-upcoming">🟣 Upcoming</span>
+        </div>
+        <div class="test-body">
+          <div class="test-name">Unit Test — Trees & Graphs</div>
+          <div class="test-meta">
+            <span>⏱ 60 Minutes</span>
+            <span>❓ 40 Questions</span>
+            <span>📊 50 Marks</span>
+          </div>
+        </div>
+        <div class="test-footer">
+          <div class="marks-display">Starts <span style="font-size:14px">16 Apr</span></div>
+          <button class="start-btn upcoming-btn">Not Started</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-header">
+          <span class="test-subject" style="color:#059669">CS404 · Networks</span>
+          <span class="test-badge badge-completed">✅ Completed</span>
+        </div>
+        <div class="test-body">
+          <div class="test-name">Unit 1 — Network Layers</div>
+          <div class="test-meta">
+            <span>⏱ 30 Minutes</span>
+            <span>❓ 25 Questions</span>
+            <span>📊 25 Marks</span>
+          </div>
+        </div>
+        <div class="test-footer">
+          <div class="marks-display">Score: <span>22</span>/25</div>
+          <button class="start-btn view-btn" onclick="alert('Viewing result...')">View Result</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-header">
+          <span class="test-subject" style="color:#059669">CS403 · OS</span>
+          <span class="test-badge badge-completed">✅ Completed</span>
+        </div>
+        <div class="test-body">
+          <div class="test-name">Unit 1 — Process Management</div>
+          <div class="test-meta">
+            <span>⏱ 45 Minutes</span>
+            <span>❓ 30 Questions</span>
+            <span>📊 50 Marks</span>
+          </div>
+        </div>
+        <div class="test-footer">
+          <div class="marks-display">Score: <span>38</span>/50</div>
+          <button class="start-btn view-btn" onclick="alert('Viewing result...')">View Result</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MARKS TABLE -->
+    <div class="card">
+      <div class="card-title">📋 Internal Marks Summary — Semester 6</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>IA-1</th>
+            <th>IA-2</th>
+            <th>Assignment</th>
+            <th>Total</th>
+            <th>Grade</th>
+            <th>Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Data Structures</b><br><small style="color:#6B7280">CS401</small></td>
+            <td>44/50</td><td>46/50</td><td>24/25</td>
+            <td><b>114/125</b></td>
+            <td><span class="grade grade-a">A+</span></td>
+            <td><div class="marks-bar-bg"><div class="marks-bar-fill" style="width:91%;background:#059669"></div></div></td>
+          </tr>
+          <tr>
+            <td><b>DBMS</b><br><small style="color:#6B7280">CS402</small></td>
+            <td>38/50</td><td>—</td><td>22/25</td>
+            <td><b>60/75</b></td>
+            <td><span class="grade grade-b">B+</span></td>
+            <td><div class="marks-bar-bg"><div class="marks-bar-fill" style="width:80%;background:#C8960C"></div></div></td>
+          </tr>
+          <tr>
+            <td><b>Operating Systems</b><br><small style="color:#6B7280">CS403</small></td>
+            <td>38/50</td><td>36/50</td><td>20/25</td>
+            <td><b>94/125</b></td>
+            <td><span class="grade grade-b">B</span></td>
+            <td><div class="marks-bar-bg"><div class="marks-bar-fill" style="width:75%;background:#C8960C"></div></div></td>
+          </tr>
+          <tr>
+            <td><b>Computer Networks</b><br><small style="color:#6B7280">CS404</small></td>
+            <td>45/50</td><td>44/50</td><td>25/25</td>
+            <td><b>114/125</b></td>
+            <td><span class="grade grade-a">A+</span></td>
+            <td><div class="marks-bar-bg"><div class="marks-bar-fill" style="width:91%;background:#059669"></div></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quizModal">
+  <div class="quiz-modal">
+    <div class="quiz-header">
+      <div class="quiz-title">📝 DBMS — Internal Assessment</div>
+      <div class="timer" id="timer">⏱ 44:59</div>
+    </div>
+    <div class="quiz-sub">Unit 2 · 30 Questions · 50 Marks · Read carefully before answering</div>
+    <div class="question-num">Question 1 of 30</div>
+    <div class="question-text">Which of the following is NOT a type of database relationship?</div>
+    <div class="options">
+      <button class="option-btn" onclick="selectOption(this)">A. One-to-One</button>
+      <button class="option-btn" onclick="selectOption(this)">B. One-to-Many</button>
+      <button class="option-btn" onclick="selectOption(this)">C. Many-to-Many</button>
+      <button class="option-btn" onclick="selectOption(this)">D. Many-to-None</button>
+    </div>
+    <div class="quiz-footer">
+      <div class="quiz-progress">1 / 30 answered</div>
+      <button class="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let timeLeft = 2699;
+  let timerInterval;
+
+  function openQuiz() {
+    document.getElementById('quizModal').classList.add('show');
+    timerInterval = setInterval(updateTimer, 1000);
+  }
+
+  function updateTimer() {
+    timeLeft--;
+    if (timeLeft <= 0) { clearInterval(timerInterval); alert('Time up!'); return; }
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    document.getElementById('timer').textContent = `⏱ ${m}:${s.toString().padStart(2,'0')}`;
+  }
+
+  function selectOption(btn) {
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function nextQuestion() {
+    clearInterval(timerInterval);
+    document.getElementById('quizModal').classList.remove('show');
+    alert('✅ Answer saved! Moving to next question...');
+  }
+</script>
+
+</body>
+</html>

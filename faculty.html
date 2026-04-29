@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – Faculty Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #F4F6FA; }
+
+    .navbar {
+      background: #1e3a5f; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-size: 20px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: #C8960C; }
+    .nav-user { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; background: #C8960C;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; color: #0D1B3E; font-size: 14px;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .user-role { font-size: 11px; color: #9CA3AF; }
+    .logout-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 12px;
+    }
+
+    .layout { display: flex; min-height: calc(100vh - 66px); }
+    .sidebar { width: 220px; background: #fff; border-right: 1px solid #E5E7EB; padding: 20px 0; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px; cursor: pointer; color: #6B7280;
+      font-size: 14px; transition: all 0.2s; text-decoration: none;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background: #EEF2FF; color: #1e3a5f;
+      border-left: 3px solid #C8960C; font-weight: 600;
+    }
+
+    .main { flex: 1; padding: 28px; }
+    .page-title { font-size: 22px; font-weight: 700; color: #1e3a5f; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: #6B7280; margin-bottom: 24px; }
+
+    /* STAT GRID */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff; border-radius: 14px; padding: 20px;
+      border: 1px solid #E5E7EB; text-align: center;
+    }
+    .stat-icon { font-size: 28px; margin-bottom: 8px; }
+    .stat-val { font-size: 28px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: #6B7280; margin-top: 4px; }
+
+    /* TWO COL */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #E5E7EB; }
+    .card-title { font-size: 15px; font-weight: 600; color: #1e3a5f; margin-bottom: 16px; }
+
+    /* QUICK ACTIONS */
+    .action-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+    .action-btn {
+      background: #F4F6FA; border: 1px solid #E5E7EB;
+      border-radius: 12px; padding: 18px; text-align: center;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .action-btn:hover { background: #1e3a5f; color: #fff; }
+    .action-btn:hover .action-label { color: #fff; }
+    .action-icon { font-size: 28px; margin-bottom: 8px; }
+    .action-label { font-size: 13px; font-weight: 500; color: #1e3a5f; }
+
+    /* STUDENT TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #F4F6FA; padding: 10px 14px;
+      text-align: left; font-weight: 600; color: #6B7280;
+      border-bottom: 1px solid #E5E7EB; font-size: 12px;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #111827; }
+    tr:hover td { background: #F9FAFB; }
+    .att-pill {
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+    .pill-green { background: #D1FAE5; color: #065F46; }
+    .pill-gold { background: #FEF3C7; color: #92400E; }
+    .pill-red { background: #FEE2E2; color: #991B1B; }
+
+    /* ATTENDANCE MARK */
+    .mark-section { margin-bottom: 20px; }
+    .subject-select {
+      width: 100%; padding: 10px 14px; border: 1px solid #E5E7EB;
+      border-radius: 10px; font-size: 14px; margin-bottom: 16px;
+      outline: none; background: #F9FAFB;
+    }
+    .att-student-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #F3F4F6;
+    }
+    .student-name-sm { font-size: 13px; font-weight: 500; color: #111827; }
+    .student-roll { font-size: 11px; color: #6B7280; }
+    .att-toggle { display: flex; gap: 8px; }
+    .att-btn {
+      padding: 6px 16px; border-radius: 20px;
+      border: 1.5px solid #E5E7EB; font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .att-btn.present { background: #D1FAE5; color: #065F46; border-color: #059669; }
+    .att-btn.absent { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
+    .att-btn:not(.present):not(.absent):hover { border-color: #C8960C; }
+
+    .save-btn {
+      width: 100%; margin-top: 16px;
+      background: #1e3a5f; color: #fff; border: none;
+      border-radius: 10px; padding: 12px; font-size: 14px;
+      font-weight: 600; cursor: pointer;
+    }
+    .save-btn:hover { background: #C8960C; color: #1e3a5f; }
+
+    /* PENDING REVIEWS */
+    .review-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid #F3F4F6;
+    }
+    .review-name { font-size: 13px; font-weight: 500; color: #111827; }
+    .review-sub { font-size: 11px; color: #6B7280; }
+    .review-btn {
+      background: #C8960C; color: #fff; border: none;
+      border-radius: 8px; padding: 7px 14px; font-size: 12px;
+      font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-logo">Edu<span>Track</span></div>
+  <div class="nav-user">
+    <div class="avatar">ES</div>
+    <div>
+      <div class="user-name">Prof. E. Sudha</div>
+      <div class="user-role">Faculty · CSE Department</div>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='index.html'">Logout</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a class="sidebar-item active" href="faculty.html"><span>🏠</span> Dashboard</a>
+    <a class="sidebar-item" href="#"><span>📋</span> Mark Attendance</a>
+    <a class="sidebar-item" href="#"><span>📝</span> Assignments</a>
+    <a class="sidebar-item" href="#"><span>📊</span> Tests & Marks</a>
+    <a class="sidebar-item" href="#"><span>📜</span> Issue Certificate</a>
+    <a class="sidebar-item" href="#"><span>📈</span> Reports</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="page-title">Good Morning, Prof. Sudha! 👋</div>
+    <div class="page-sub">Monday, 13 April 2026 · CSE Department · Velalar College</div>
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👨‍🎓</div>
+        <div class="stat-val" style="color:#1e3a5f">124</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val" style="color:#059669">89%</div>
+        <div class="stat-label">Avg Attendance</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-val" style="color:#C8960C">12</div>
+        <div class="stat-label">Pending Reviews</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-val" style="color:#7C3AED">3</div>
+        <div class="stat-label">Active Tests</div>
+      </div>
+    </div>
+
+    <!-- TWO COL -->
+    <div class="two-col">
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-title">⚡ Quick Actions</div>
+        <div class="action-grid">
+          <div class="action-btn" onclick="alert('Attendance marking opened!')">
+            <div class="action-icon">📋</div>
+            <div class="action-label">Mark Attendance</div>
+          </div>
+          <div class="action-btn" onclick="alert('Assignment upload opened!')">
+            <div class="action-icon">📤</div>
+            <div class="action-label">Upload Assignment</div>
+          </div>
+          <div class="action-btn" onclick="alert('Test creation opened!')">
+            <div class="action-icon">📝</div>
+            <div class="action-label">Create Test</div>
+          </div>
+          <div class="action-btn" onclick="alert('Certificate issuance opened!')">
+            <div class="action-icon">📜</div>
+            <div class="action-label">Issue Certificate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARK ATTENDANCE -->
+      <div class="card">
+        <div class="card-title">📋 Mark Today's Attendance</div>
+        <select class="subject-select">
+          <option>CS401 — Data Structures & Algorithms</option>
+          <option>CS402 — Database Management Systems</option>
+          <option>CS403 — Operating Systems</option>
+          <option>CS404 — Computer Networks</option>
+        </select>
+        <div class="att-student-row">
+          <div>
+            <div class="student-name-sm">Kaviya Shree</div>
+            <div class="student-roll">21CS001</div>
+          </div>
+          <div class="att-toggle">
+            <button class="att-btn present" onclick="markAtt(this,'present')">Present</button>
+            <button class="att-btn" onclick="markAtt(this,'absent')">Absent</button>
+          </div>
+        </div>
+        <div class="att-student-row">
+          <div>
+            <div class="student-name-sm">Elakkiya G</div>
+            <div class="student-roll">21CS002</div>
+          </div>
+          <div class="att-toggle">
+            <button class="att-btn present" onclick="markAtt(this,'present')">Present</button>
+            <button class="att-btn" onclick="markAtt(this,'absent')">Absent</button>
+          </div>
+        </div>
+        <div class="att-student-row">
+          <div>
+            <div class="student-name-sm">Akil B</div>
+            <div class="student-roll">21CS003</div>
+          </div>
+          <div class="att-toggle">
+            <button class="att-btn" onclick="markAtt(this,'present')">Present</button>
+            <button class="att-btn absent" onclick="markAtt(this,'absent')">Absent</button>
+          </div>
+        </div>
+        <div class="att-student-row">
+          <div>
+            <div class="student-name-sm">Devanand R</div>
+            <div class="student-roll">21CS004</div>
+          </div>
+          <div class="att-toggle">
+            <button class="att-btn present" onclick="markAtt(this,'present')">Present</button>
+            <button class="att-btn" onclick="markAtt(this,'absent')">Absent</button>
+          </div>
+        </div>
+        <button class="save-btn" onclick="alert('✅ Attendance saved successfully!')">Save Attendance</button>
+      </div>
+    </div>
+
+    <!-- STUDENT PERFORMANCE -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">📊 Student Performance Overview</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Roll No</th>
+              <th>Student Name</th>
+              <th>Attendance</th>
+              <th>Assignments</th>
+              <th>Avg Marks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>21CS001</td>
+              <td>Kaviya Shree</td>
+              <td><span class="att-pill pill-green">85%</span></td>
+              <td>8/10</td>
+              <td>88%</td>
+              <td><span class="att-pill pill-green">Good</span></td>
+            </tr>
+            <tr>
+              <td>21CS002</td>
+              <td>Elakkiya G</td>
+              <td><span class="att-pill pill-green">80%</span></td>
+              <td>9/10</td>
+              <td>91%</td>
+              <td><span class="att-pill pill-green">Excellent</span></td>
+            </tr>
+            <tr>
+              <td>21CS003</td>
+              <td>Akil B</td>
+              <td><span class="att-pill pill-gold">72%</span></td>
+              <td>6/10</td>
+              <td>74%</td>
+              <td><span class="att-pill pill-gold">Average</span></td>
+            </tr>
+            <tr>
+              <td>21CS004</td>
+              <td>Devanand R</td>
+              <td><span class="att-pill pill-red">65%</span></td>
+              <td>5/10</td>
+              <td>68%</td>
+              <td><span class="att-pill pill-red">At Risk</span></td>
+            </tr>
+            <tr>
+              <td>21CS005</td>
+              <td>Priya M</td>
+              <td><span class="att-pill pill-green">92%</span></td>
+              <td>10/10</td>
+              <td>95%</td>
+              <td><span class="att-pill pill-green">Excellent</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PENDING REVIEWS -->
+    <div class="card">
+      <div class="card-title">⏳ Pending Assignment Reviews</div>
+      <div class="review-item">
+        <div>
+          <div class="review-name">Kaviya Shree — Binary Tree Implementation</div>
+          <div class="review-sub">CS401 · Submitted: 12 Apr 2026</div>
+        </div>
+        <button class="review-btn" onclick="alert('Opening assignment for review...')">Review</button>
+      </div>
+      <div class="review-item">
+        <div>
+          <div class="review-name">Elakkiya G — ER Diagram</div>
+          <div class="review-sub">CS402 · Submitted: 11 Apr 2026</div>
+        </div>
+        <button class="review-btn" onclick="alert('Opening assignment for review...')">Review</button>
+      </div>
+      <div class="review-item">
+        <div>
+          <div class="review-name">Akil B — Process Scheduling</div>
+          <div class="review-sub">CS403 · Submitted: 10 Apr 2026</div>
+        </div>
+        <button class="review-btn" onclick="alert('Opening assignment for review...')">Review</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function markAtt(btn, type) {
+    const row = btn.closest('.att-toggle');
+    row.querySelectorAll('.att-btn').forEach(b => {
+      b.classList.remove('present', 'absent');
+    });
+    btn.classList.add(type);
+  }
+</script>
+
+</body>
+</html>
